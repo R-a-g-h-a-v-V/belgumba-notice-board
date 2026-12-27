@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="only light" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belagumba Gram Panchayat — Digital Notice Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Noto+Sans+Kannada:wght@400;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: only light;
+      --font-scale: 1;
+      --bg-outer: #1e293b;
+      --frame-wood: #5c3a21;
+      --frame-wood-light: #7c4d2b;
+      --board-surface: #f4f1ea;
+      --board-grid: rgba(15, 23, 42, 0.04);
+      --header-bg: #0f172a;
+      --header-accent: #f59e0b;
+      --ticker-bg: #991b1b;
+      --ticker-text: #fef2f2;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --col-ann-bg: #fefce8;
+      --col-ann-border: #eab308;
+      --col-ann-head: #b45309;
+      --col-meet-bg: #eff6ff;
+      --col-meet-border: #3b82f6;
+      --col-meet-head: #1e40af;
+      --col-sch-bg: #f0fdf4;
+      --col-sch-border: #22c55e;
+      --col-sch-head: #166534;
+      --col-help-bg: #fff1f2;
+      --col-help-border: #f43f5e;
+      --col-help-head: #9f1239;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans Telugu', sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    /* Outer Physical Notice Board Frame */
+    .notice-board-frame {
+      width: 100%;
+      height: 100%;
+      max-width: 1920px;
+      background-color: var(--board-surface);
+      background-image:
+        linear-gradient(var(--board-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--board-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 10px solid var(--frame-wood);
+      border-radius: 14px;
+      box-shadow:
+        inset 0 0 28px rgba(0, 0, 0, 0.16),
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        0 0 0 2px var(--frame-wood-light);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Compact Top Header Bar: Date/Time Left | Lang & Title Center | Weather Right */
+    .top-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 8px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 3px solid var(--header-accent);
+      flex-shrink: 0;
+    }
+
+    /* Left: Date & Time */
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: start;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+
+    .clock-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .time-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .live-time {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #fbbf24;
+      line-height: 1.15;
+    }
+
+    .live-date {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      line-height: 1.2;
+    }
+
+    /* Center: Title + Language Buttons */
+    .header-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-self: center;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .panchayat-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.15;
+    }
+
+    .panchayat-badge {
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .lang-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 3px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .lang-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      padding-left: 6px;
+      text-transform: uppercase;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .lang-btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Right: Weather Widget */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: end;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 10px;
+      text-align: right;
+    }
+
+    .weather-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .weather-temp {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #38bdf8;
+      line-height: 1.15;
+    }
+
+    .weather-loc {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      line-height: 1.2;
+    }
+
+    .weather-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    /* Running Marquee Ticker for Important Notices */
+    .ticker-bar {
+      background: var(--ticker-bg);
+      color: var(--ticker-text);
+      display: flex;
+      align-items: center;
+      height: 34px;
+      border-bottom: 2px solid #7f1d1d;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .ticker-tag {
+      background: #fbbf24;
+      color: #7f1d1d;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 0 14px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      z-index: 2;
+      box-shadow: 4px 0 10px rgba(0, 0, 0, 0.25);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ticker-track {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .ticker-content {
+      display: inline-block;
+      white-space: nowrap;
+      padding-left: 100%;
+      font-size: 0.88rem;
+      font-weight: 600;
+      animation: marqueeScroll 34s linear infinite;
+    }
+
+    .ticker-bar:hover .ticker-content {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Live Speech Status Banner (Hidden until speaking) */
+    .speech-banner {
+      display: none;
+      background: #0284c7;
+      color: #ffffff;
+      padding: 5px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .speech-banner.active {
+      display: flex;
+    }
+
+    .stop-speech-btn {
+      background: #ffffff;
+      color: #0284c7;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    /* Main 4-Column Notice Board Workspace */
+    .board-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr 1.05fr 1.15fr;
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .board-column {
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      border: 2px solid;
+    }
+
+    .col-announcements {
+      background: var(--col-ann-bg);
+      border-color: var(--col-ann-border);
+    }
+
+    .col-meetings {
+      background: var(--col-meet-bg);
+      border-color: var(--col-meet-border);
+    }
+
+    .col-schemes {
+      background: var(--col-sch-bg);
+      border-color: var(--col-sch-border);
+    }
+
+    .col-helpline {
+      background: var(--col-help-bg);
+      border-color: var(--col-help-border);
+    }
+
+    .col-header {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .col-announcements .col-header { background: var(--col-ann-head); }
+    .col-meetings .col-header { background: var(--col-meet-head); }
+    .col-schemes .col-header { background: var(--col-sch-head); }
+    .col-helpline .col-header { background: var(--col-help-head); }
+
+    .col-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .speaker-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .speaker-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(1.04);
+    }
+
+    .speaker-btn.speaking {
+      background: #fbbf24;
+      color: #0f172a;
+      border-color: #fbbf24;
+      animation: pulseSpeak 1s infinite;
+    }
+
+    @keyframes pulseSpeak {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    /* Scrollable Pinned Cards Container inside Columns */
+    .cards-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cards-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .cards-container::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.22);
+      border-radius: 999px;
+    }
+
+    /* Pinned Paper Notice Card */
+    .notice-card {
+      background: var(--card-bg);
+      border-radius: 8px;
+      padding: 10px 12px 10px 14px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+
+    .notice-card::before {
+      content: "";
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f87171, #b91c1c);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 16px;
+      margin-bottom: 4px;
+    }
+
+    .card-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-urgent { background: #fee2e2; color: #b91c1c; }
+    .badge-info { background: #fef3c7; color: #92400e; }
+    .badge-meet { background: #dbeafe; color: #1e40af; }
+    .badge-scheme { background: #dcfce7; color: #166534; }
+
+    .card-date {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .card-body {
+      font-size: 0.83rem;
+      color: #334155;
+      line-height: 1.42;
+    }
+
+    .card-footer-row {
+      margin-top: 6px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .mini-speak-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-speak-btn:hover {
+      background: #e2e8f0;
+    }
+
+    /* 3x3 Helpline Grid (Matches Wireframe Sketch) */
+    .helpline-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 7px;
+      padding: 10px;
+      min-height: 0;
+    }
+
+    .help-cell {
+      background: #ffffff;
+      border: 1.5px solid #fecdd3;
+      border-radius: 8px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(159, 18, 57, 0.06);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .help-cell:hover {
+      transform: translateY(-2px);
+      border-color: #f43f5e;
+    }
+
+    .help-icon {
+      font-size: 1.2rem;
+      margin-bottom: 2px;
+    }
+
+    .help-service {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1.15;
+      margin-bottom: 3px;
+    }
+
+    .help-number {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #be123c;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+
+    /* Bottom Footer & Accessibility Controls */
+    .board-footer {
+      background: #e2e8f0;
+      border-top: 2px solid #cbd5e1;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-post {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .btn-post:hover { background: #1e293b; }
+
+    .btn-reset {
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-reset:hover { background: #f8fafc; }
+
+    .footer-center {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    /* Font (+) / (-) Controls on Bottom Right (From Wireframe) */
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #94a3b8;
+    }
+
+    .font-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-transform: uppercase;
+    }
+
+    .font-circle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #0f172a;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .font-circle-btn:hover {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Post Notice Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      color: #64748b;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+
+    .form-group select,
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .submit-notice-btn {
+      width: 100%;
+      background: #166534;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .submit-notice-btn:hover {
+      background: #15803d;
+    }
+
+    /* Responsive Fallback for Smaller Screens */
+    @media (max-width: 1024px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      .notice-board-frame {
+        height: auto;
+        min-height: 96vh;
+      }
+      .top-header {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .header-left, .header-right {
+        justify-self: center;
+      }
+      .board-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .board-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ===== Remote control: highlighted column ===== */
+    .board-column.remote-focus {
+      outline: 6px solid #f59e0b;
+      outline-offset: -6px;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35), 0 0 28px rgba(245, 158, 11, 0.55);
+      transition: box-shadow 0.15s ease;
+    }
+
+    /* ===== Admin login ===== */
+    body:not(.is-admin) .admin-only { display: none !important; }
+    body.is-admin .viewer-only { display: none !important; }
+    .btn-admin { background: #ffffff; color: #475569; border: 1px solid #cbd5e1; }
+    .btn-admin:hover { background: #f8fafc; }
+    .btn-logout { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .btn-logout:hover { background: #fecaca; }
+    .mini-del-btn {
+      background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+      border-radius: 6px; padding: 2px 8px; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; margin-right: 6px;
+    }
+    .mini-del-btn:hover { background: #fee2e2; }
+    .login-error { min-height: 1.2em; color: #b91c1c; font-size: 0.8rem; font-weight: 600; margin: 0 0 10px; }
+    .login-hint { margin: 12px 0 0; font-size: 0.72rem; color: #64748b; }
+
+    /* ===== Toast + confirm window ===== */
+    .toast {
+      position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-cancel { background: #ffffff; color: #475569; border: 1px solid #cbd5e1; }
+    .btn-cancel:hover { background: #f8fafc; }
+    .btn-danger { background: #b91c1c; color: #ffffff; }
+    .btn-danger:hover { background: #991b1b; }
+      .notice-card::before, .notice-card::after { filter: grayscale(1); }
+    .remote-note { outline: 4px solid #f59e0b; outline-offset: -4px; background: #fff7d6 !important; }
+    .header-col { display: flex; flex-direction: column; gap: 6px; }
+    .header-col.left { justify-self: start; align-items: flex-start; }
+    .header-col.right { justify-self: end; align-items: flex-end; }
+    .header-col .footer-left { flex-wrap: wrap; }
+    .board-footer { justify-content: center !important; }
+    .header-col .btn-post { background: #f59e0b; color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="notice-board-frame">
+    <!-- Top Compact Header -->
+    <header class="top-header">
+      <!-- Upper Left: Live Date & Time -->
+      <div class="header-col left">
+      <div class="header-left">
+        <span class="clock-icon">🕒</span>
+        <div class="time-block">
+          <div class="live-time" id="liveTime">--:--:--</div>
+          <div class="live-date" id="liveDate">Loading date...</div>
+        </div>
+      </div>
+        <div class="footer-left">
+        <button class="action-btn btn-post admin-only" onclick="openModal()">
+          <span>➕</span>
+          <span id="uiBtnPost">Post Notice</span>
+        </button>
+        <button class="action-btn btn-reset admin-only" onclick="resetBoard()">
+          <span>↺</span>
+          <span id="uiBtnReset">Reset Demo</span>
+        </button>
+        <button class="action-btn btn-admin viewer-only" onclick="openLogin()">
+          <span>🔒</span>
+          <span>Admin Login</span>
+        </button>
+        <button class="action-btn btn-logout admin-only" onclick="adminLogout()">
+          <span>🔓</span>
+          <span>Logout</span>
+        </button>
+      </div>
+      </div>
+
+      <!-- Top Center: Panchayat Title & Language Toggle -->
+      <div class="header-center">
+        <div class="panchayat-title">
+          <span id="uiPanchayatName">Belagumba Gram Panchayat</span>
+          <span class="panchayat-badge" id="uiBoardTag">Digital Notice Board</span>
+        </div>
+        <div class="lang-bar">
+          <span class="lang-label" id="uiLangLabel">Lang:</span>
+          <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')">English</button>
+          <button class="lang-btn" data-lang="kn" onclick="setLanguage('kn')">ಕನ್ನಡ</button>
+          <button class="lang-btn" data-lang="hi" onclick="setLanguage('hi')">हिन्दी</button>
+          <button class="lang-btn" data-lang="te" onclick="setLanguage('te')">తెలుగు</button>
+        </div>
+      </div>
+
+      <!-- Upper Right: Live Belagumba, Tumkur Weather -->
+      <div class="header-col right">
+      <div class="header-right">
+        <div class="weather-info">
+          <div class="weather-temp" id="weatherTemp">--°C</div>
+          <div class="weather-loc" id="uiWeatherLoc">Belagumba, Tumkur</div>
+        </div>
+        <span class="weather-icon" id="weatherIcon">☀️</span>
+      </div>
+        <!-- Font (+) / (-) Controls -->
+      <div class="font-controls">
+        <span class="font-label" id="uiFontLabel">Font</span>
+        <button class="font-circle-btn" onclick="changeFontSize(0.08)" title="Increase Font Size">+</button>
+        <button class="font-circle-btn" onclick="changeFontSize(-0.08)" title="Decrease Font Size">−</button>
+      </div>
+      </div>
+
+      </header>
+
+    <!-- Continuous Running Important Notices Ticker -->
+    <div class="ticker-bar">
+      <div class="ticker-tag">
+        <span>📢</span>
+        <span id="uiTickerLabel">IMPORTANT</span>
+      </div>
+      <div class="ticker-track">
+        <div class="ticker-content" id="tickerContent"></div>
+      </div>
+    </div>
+
+    <!-- Live Speech Reader Status Bar -->
+    <div class="speech-banner" id="speechBanner">
+      <span id="speechStatusText">🔊 Reading notices aloud...</span>
+      <button class="stop-speech-btn" onclick="stopSpeech()">⏹ Stop Audio</button>
+    </div>
+
+    <!-- Main 4-Column Notice Board Area -->
+    <main class="board-grid">
+      <!-- Column 1: Announcements -->
+      <section class="board-column col-announcements">
+        <div class="col-header">
+          <div class="col-title">
+            <span>📌</span>
+            <span id="uiColAnn">Announcements</span>
+          </div>
+          <button class="speaker-btn" id="spk-announcements" onclick="speakColumn('announcements')" title="Read Announcements Aloud">
+            <span>🔊</span>
+            <span class="spk-text">Listen</span>
+          </button>
+        </div>
+        <div class="cards-container" id="list-announcements"></div>
+      </section>
+
+      <!-- Column 2: Meeting Schedule -->
+      <section class="board-column col-meetings">
+        <div class="col-header">
+          <div class="col-title">
+            <span>🗓️</span>
+            <span id="uiColMeet">Meeting Schedule</span>
+          </div>
+          <button class="speaker-btn" id="spk-meetings" onclick="speakColumn('meetings')" title="Read Meeting Schedule Aloud">
+            <span>🔊</span>
+            <span class="spk-text">Listen</span>
+          </button>
+        </div>
+        <div class="cards-container" id="list-meetings"></div>
+      </section>
+
+      <!-- Column 3: Government Schemes -->
+      <section class="board-column col-schemes">
+        <div class="col-header">
+          <div class="col-title">
+            <span>🏛️</span>
+            <span id="uiColSch">Schemes</span>
+          </div>
+          <button class="speaker-btn" id="spk-schemes" onclick="speakColumn('schemes')" title="Read Schemes Aloud">
+            <span>🔊</span>
+            <span class="spk-text">Listen</span>
+          </button>
+        </div>
+        <div class="cards-container" id="list-schemes"></div>
+      </section>
+
+      <!-- Column 4: 3x3 Helpline Grid -->
+      <section class="board-column col-helpline">
+        <div class="col-header">
+          <div class="col-title">
+            <span>☎️</span>
+            <span id="uiColHelp">Helpline</span>
+          </div>
+          <button class="speaker-btn" id="spk-helpline" onclick="speakHelplines()" title="Read Helpline Numbers Aloud">
+            <span>🔊</span>
+            <span class="spk-text">Listen</span>
+          </button>
+        </div>
+        <div class="helpline-grid" id="helplineGrid"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls Bar -->
+    <footer class="board-footer">
+      <div class="footer-center" id="uiFooterNote">
+        Belagumba Gram Panchayat Office • Tumakuru Taluk & District, Karnataka
+      </div>
+
+      </footer>
+  </div>
+
+  <!-- Modal to Post New Notice Live -->
+  <div class="modal-backdrop" id="postModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Post New Panchayat Notice</h3>
+        <button class="close-modal" onclick="closeModal()">✕</button>
+      </div>
+      <form onsubmit="addNewNotice(event)">
+        <div class="form-group">
+          <label>Board Section</label>
+          <select id="noticeCategory" required>
+            <option value="announcements">Announcements</option>
+            <option value="meetings">Meeting Schedule</option>
+            <option value="schemes">Schemes</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Notice Title</label>
+          <input type="text" id="noticeTitle" placeholder="e.g., Water Supply Maintenance in Ward 2" required />
+        </div>
+        <div class="form-group">
+          <label>Details / Message</label>
+          <textarea id="noticeBody" rows="3" placeholder="Enter clear details for villagers..." required></textarea>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="noticeTicker" checked />
+          <label for="noticeTicker">Also display in running Important Notices ticker</label>
+        </div>
+        <button type="submit" class="submit-notice-btn">Pin Notice to Board</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-backdrop" id="loginModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Admin Login</h3>
+        <button class="close-modal" onclick="closeLogin()">✕</button>
+      </div>
+      <form onsubmit="adminLogin(event)" autocomplete="off">
+        <div class="form-group">
+          <label>User ID</label>
+          <input type="text" id="adminUser" required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="adminPass" required autocomplete="current-password" />
+        </div>
+        <div class="login-error" id="loginError" role="alert"></div>
+        <button type="submit" class="submit-notice-btn">Login</button>
+      </form>
+      <p class="login-hint">Only panchayat office staff can post or delete notices.</p>
+    </div>
+  </div>
+
+  <!-- Confirm window (replaces the browser's pop-up confirm box, which some browsers block) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box" style="max-width: 380px;">
+      <div class="modal-header">
+        <h3>Please confirm</h3>
+      </div>
+      <p id="confirmMsg" style="margin: 0 0 16px; color: #334155; font-size: 0.95rem;"></p>
+      <div class="confirm-actions">
+        <button type="button" class="action-btn btn-cancel" id="confirmCancel" onclick="confirmNo()">Cancel</button>
+        <button type="button" class="action-btn btn-danger" id="confirmYes" onclick="confirmYes()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Firebase (shared online notices). If these fail to load, the board still works on this device only. -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const STORAGE_KEY = 'belagumba_gp_notices_v6';
+    let currentLang = 'en';
+    let fontScale = 1.0;
+
+    const UI_STRINGS = {
+      en: {
+        panchayatName: 'Belagumba Gram Panchayat',
+        boardTag: 'Digital Notice Board',
+        langLabel: 'Lang:',
+        weatherLoc: 'Belagumba, Tumkur',
+        tickerLabel: 'IMPORTANT',
+        colAnn: 'Announcements',
+        colMeet: 'Meeting Schedule',
+        colSch: 'Schemes',
+        colHelp: 'Helpline',
+        listen: 'Listen',
+        btnPost: 'Post Notice',
+        btnReset: 'Reset Demo',
+        footerNote: 'Belagumba Gram Panchayat Office • Tumakuru Taluk & District, Karnataka',
+        fontLabel: 'Font'
+      },
+      kn: {
+        panchayatName: 'ಬೆಳಗುಂಬ ಗ್ರಾಮ ಪಂಚಾಯಿತಿ',
+        boardTag: 'ಡಿಜಿಟಲ್ ಸೂಚನಾ ಫಲಕ',
+        langLabel: 'ಭಾಷೆ:',
+        weatherLoc: 'ಬೆಳಗುಂಬ, ತುಮಕೂರು',
+        tickerLabel: 'ಪ್ರಮುಖ ಸೂಚನೆ',
+        colAnn: 'ಪ್ರಕಟಣೆಗಳು',
+        colMeet: 'ಸಭೆಯ ವೇಳಾಪಟ್ಟಿ',
+        colSch: 'ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು',
+        colHelp: 'ಸಹಾಯವಾಣಿ',
+        listen: 'ಕೇಳಿ',
+        btnPost: 'ಸೂಚನೆ ಸೇರಿಸಿ',
+        btnReset: 'ಮರುಹೊಂದಿಸಿ',
+        footerNote: 'ಬೆಳಗುಂಬ ಗ್ರಾಮ ಪಂಚಾಯಿತಿ ಕಚೇರಿ • ತುಮಕೂರು ತಾಲ್ಲೂಕು ಮತ್ತು ಜಿಲ್ಲೆ, ಕರ್ನಾಟಕ',
+        fontLabel: 'ಅಕ್ಷರ'
+      },
+      hi: {
+        panchayatName: 'बेलगुंबा ग्राम पंचायत',
+        boardTag: 'डिजिटल सूचना पट्ट',
+        langLabel: 'भाषा:',
+        weatherLoc: 'बेलगुंबा, तुमकुरु',
+        tickerLabel: 'महत्वपूर्ण सूचना',
+        colAnn: 'घोषणाएँ',
+        colMeet: 'बैठक अनुसूची',
+        colSch: 'सरकारी योजनाएँ',
+        colHelp: 'हेल्पलाइन',
+        listen: 'सुनें',
+        btnPost: 'सूचना जोड़ें',
+        btnReset: 'रीसेट करें',
+        footerNote: 'बेलगुंबा ग्राम पंचायत कार्यालय • तुमकुरु तालुका एवं जिला, कर्नाटक',
+        fontLabel: 'फ़ॉन्ट'
+      },
+      te: {
+        panchayatName: 'బెలగుంబ గ్రామ పంచాయతీ',
+        boardTag: 'డిజిటల్ నోటీసు బోర్డు',
+        langLabel: 'భాష:',
+        weatherLoc: 'బెలగుంబ, తుమకూరు',
+        tickerLabel: 'ముఖ్య గమనిక',
+        colAnn: 'ప్రకటనలు',
+        colMeet: 'సమావేశాల షెడ్యూల్',
+        colSch: 'ప్రభుత్వ పథకాలు',
+        colHelp: 'హెల్ప్‌లైన్',
+        listen: 'వినండి',
+        btnPost: 'నోటీసు వేయండి',
+        btnReset: 'రీసెట్',
+        footerNote: 'బెలగుంబ గ్రామ పంచాయతీ కార్యాలయం • తుమకూరు తాలూకా & జిల్లా, కర్ణాటక',
+        fontLabel: 'ఫాంట్'
+      }
+    };
+
+    const DEFAULT_DATA = {
+      ticker: {
+  "en": [
+    "🚰 Water comes 6:30 to 9 AM daily. Fill pots first, gossip later. The tank cannot wait for your story to end.",
+    "📋 Pay property tax at the GP office. Hiding behind the haystack will not work. We checked there first.",
+    "🐄 Cattle vaccination this Saturday. Cows, please do not run. Owners, please do not hide behind the cows."
+  ],
+  "kn": [
+    "🚰 ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 6:30 ರಿಂದ 9 ರವರೆಗೆ ನೀರು. ಮೊದಲು ಕೊಡ, ಆಮೇಲೆ ಹರಟೆ. ನಿಮ್ಮ ಕಥೆ ಮುಗಿಯುವವರೆಗೆ ನೀರು ಕಾಯಲ್ಲ.",
+    "📋 ಪಂಚಾಯಿತಿಯಲ್ಲಿ ಆಸ್ತಿ ತೆರಿಗೆ ಕಟ್ಟಿ. ಹುಲ್ಲಿನ ಬಣವೆ ಹಿಂದೆ ಅಡಗಬೇಡಿ. ನಾವು ಮೊದಲು ಅಲ್ಲೇ ನೋಡುತ್ತೇವೆ.",
+    "🐄 ಈ ಶನಿವಾರ ಜಾನುವಾರು ಲಸಿಕೆ. ಹಸುಗಳೇ, ಓಡಬೇಡಿ. ಮಾಲೀಕರೇ, ಹಸುಗಳ ಹಿಂದೆ ಅಡಗಬೇಡಿ."
+  ],
+  "hi": [
+    "🚰 रोज़ सुबह 6:30 से 9 बजे तक पानी आएगा। पहले घड़े भरें, गपशप बाद में। पानी आपकी कहानी खत्म होने का इंतज़ार नहीं करेगा।",
+    "📋 पंचायत कार्यालय में संपत्ति कर भरें। भूसे के ढेर के पीछे मत छिपिए। हम सबसे पहले वहीं देखते हैं।",
+    "🐄 इस शनिवार पशु टीकाकरण। गायें कृपया भागें नहीं। मालिक गायों के पीछे न छिपें।"
+  ],
+  "te": [
+    "🚰 రోజూ ఉదయం 6:30 నుండి 9 వరకు నీళ్లు. ముందు బిందెలు, తర్వాత కబుర్లు. మీ కథ అయ్యేదాకా నీళ్లు ఆగవు.",
+    "📋 పంచాయతీలో ఆస్తి పన్ను కట్టండి. గడ్డివాము వెనక దాక్కోకండి. మేము ముందు అక్కడే వెతుకుతాం.",
+    "🐄 ఈ శనివారం పశువుల టీకా. ఆవులూ, పారిపోకండి. యజమానులూ, ఆవుల వెనక దాక్కోకండి."
+  ]
+},
+      announcements: [
+  {
+    "id": "ann-1",
+    "urgent": true,
+    "date": "Today",
+    "en": {
+      "title": "Water Tank Has Arrived!",
+      "body": "Water comes 6:30 to 9 AM daily. Fill pots first, gossip later. The tank cannot wait for your story to end."
+    },
+    "kn": {
+      "title": "ನೀರು ಬರ್ತಿದೆ!",
+      "body": "ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 6:30 ರಿಂದ 9 ರವರೆಗೆ ನೀರು. ಮೊದಲು ಕೊಡ, ಆಮೇಲೆ ಹರಟೆ. ನಿಮ್ಮ ಕಥೆ ಮುಗಿಯುವವರೆಗೆ ನೀರು ಕಾಯಲ್ಲ."
+    },
+    "hi": {
+      "title": "पानी आ रहा है!",
+      "body": "रोज़ सुबह 6:30 से 9 बजे तक पानी आएगा। पहले घड़े भरें, गपशप बाद में। पानी आपकी कहानी खत्म होने का इंतज़ार नहीं करेगा।"
+    },
+    "te": {
+      "title": "నీళ్లు వస్తున్నాయి!",
+      "body": "రోజూ ఉదయం 6:30 నుండి 9 వరకు నీళ్లు. ముందు బిందెలు, తర్వాత కబుర్లు. మీ కథ అయ్యేదాకా నీళ్లు ఆగవు."
+    }
+  },
+  {
+    "id": "ann-2",
+    "urgent": false,
+    "date": "Today",
+    "en": {
+      "title": "Tax Camp: No Hiding",
+      "body": "Pay property tax at the GP office. Hiding behind the haystack will not work. We checked there first."
+    },
+    "kn": {
+      "title": "ತೆರಿಗೆ ಶಿಬಿರ",
+      "body": "ಪಂಚಾಯಿತಿಯಲ್ಲಿ ಆಸ್ತಿ ತೆರಿಗೆ ಕಟ್ಟಿ. ಹುಲ್ಲಿನ ಬಣವೆ ಹಿಂದೆ ಅಡಗಬೇಡಿ. ನಾವು ಮೊದಲು ಅಲ್ಲೇ ನೋಡುತ್ತೇವೆ."
+    },
+    "hi": {
+      "title": "टैक्स कैंप",
+      "body": "पंचायत कार्यालय में संपत्ति कर भरें। भूसे के ढेर के पीछे मत छिपिए। हम सबसे पहले वहीं देखते हैं।"
+    },
+    "te": {
+      "title": "పన్ను శిబిరం",
+      "body": "పంచాయతీలో ఆస్తి పన్ను కట్టండి. గడ్డివాము వెనక దాక్కోకండి. మేము ముందు అక్కడే వెతుకుతాం."
+    }
+  },
+  {
+    "id": "ann-3",
+    "urgent": false,
+    "date": "Daily",
+    "en": {
+      "title": "Waste Has Two Homes",
+      "body": "Wet waste and dry waste go in separate bins. They are not on speaking terms. Please do not force a reunion."
+    },
+    "kn": {
+      "title": "ಕಸಕ್ಕೆ ಎರಡು ಮನೆ",
+      "body": "ಹಸಿ ಕಸ, ಒಣ ಕಸ ಬೇರೆ ಬೇರೆ ಹಾಕಿ. ಅವೆರಡಕ್ಕೂ ಮಾತುಕತೆ ಇಲ್ಲ. ರಾಜಿ ಮಾಡಿಸಬೇಡಿ."
+    },
+    "hi": {
+      "title": "कचरे के दो घर",
+      "body": "गीला और सूखा कचरा अलग डिब्बों में डालें। दोनों की आपस में बनती नहीं। सुलह कराने की कोशिश न करें।"
+    },
+    "te": {
+      "title": "చెత్తకు రెండు ఇళ్లు",
+      "body": "తడి, పొడి చెత్త వేర్వేరు బుట్టల్లో వేయండి. వాటికి అస్సలు పడదు. రాజీ కుదర్చకండి."
+    }
+  }
+],
+      meetings: [
+  {
+    "id": "meet-1",
+    "urgent": true,
+    "date": "31 Dec • 10:30 AM",
+    "en": {
+      "title": "Gram Sabha",
+      "body": "Bring your questions about roads and streetlights. Loud voices optional, though we know you will bring them anyway."
+    },
+    "kn": {
+      "title": "ಗ್ರಾಮ ಸಭೆ",
+      "body": "ರಸ್ತೆ, ಬೀದಿ ದೀಪದ ಪ್ರಶ್ನೆ ತನ್ನಿ. ಜೋರು ಧ್ವನಿ ಕಡ್ಡಾಯವಲ್ಲ, ಆದರೂ ನೀವು ತರುತ್ತೀರಿ ಅಂತ ಗೊತ್ತು."
+    },
+    "hi": {
+      "title": "ग्राम सभा",
+      "body": "सड़क और स्ट्रीट लाइट के सवाल लाएँ। ऊँची आवाज़ ज़रूरी नहीं, पर हमें पता है आप लाएँगे।"
+    },
+    "te": {
+      "title": "గ్రామ సభ",
+      "body": "రోడ్లు, వీధి దీపాల ప్రశ్నలు తీసుకురండి. గట్టిగా అరవక్కర్లేదు, అయినా మీరు అరుస్తారని తెలుసు."
+    }
+  },
+  {
+    "id": "meet-2",
+    "urgent": false,
+    "date": "2 Jan • 11:00 AM",
+    "en": {
+      "title": "Mosquito Control Meet",
+      "body": "Agenda: stop stagnant water. Mosquitoes are not invited, but they never respect that."
+    },
+    "kn": {
+      "title": "ಸೊಳ್ಳೆ ನಿಯಂತ್ರಣ ಸಭೆ",
+      "body": "ವಿಷಯ: ನಿಂತ ನೀರು ತಡೆಯುವುದು. ಸೊಳ್ಳೆಗಳಿಗೆ ಆಹ್ವಾನವಿಲ್ಲ, ಆದರೂ ಅವು ಬಂದೇ ಬರುತ್ತವೆ."
+    },
+    "hi": {
+      "title": "मच्छर नियंत्रण बैठक",
+      "body": "विषय: रुका हुआ पानी हटाना। मच्छरों को निमंत्रण नहीं है, पर वे मानते कहाँ हैं।"
+    },
+    "te": {
+      "title": "దోమల నివారణ సమావేశం",
+      "body": "అంశం: నిల్వ నీరు తొలగించడం. దోమలకు ఆహ్వానం లేదు, అయినా అవి వచ్చేస్తాయి."
+    }
+  },
+  {
+    "id": "meet-3",
+    "urgent": false,
+    "date": "5 Jan • 3:00 PM",
+    "en": {
+      "title": "Self-Help Group Meet",
+      "body": "Savings, loans and business ideas. Come early: the snacks have a shorter life than the agenda."
+    },
+    "kn": {
+      "title": "ಸ್ವಸಹಾಯ ಸಂಘದ ಸಭೆ",
+      "body": "ಉಳಿತಾಯ, ಸಾಲ, ಉದ್ಯಮದ ಚರ್ಚೆ. ಬೇಗ ಬನ್ನಿ: ಚರ್ಚೆ ಮುಗಿಯುವ ಮೊದಲೇ ತಿಂಡಿ ಮುಗಿಯುತ್ತದೆ."
+    },
+    "hi": {
+      "title": "स्वयं सहायता समूह बैठक",
+      "body": "बचत, ऋण और कारोबार पर चर्चा। जल्दी आएँ: चर्चा से पहले नाश्ता खत्म हो जाता है।"
+    },
+    "te": {
+      "title": "స్వయం సహాయక సంఘం సమావేశం",
+      "body": "పొదుపు, రుణాలు, వ్యాపార ఆలోచనలు. త్వరగా రండి: చర్చ కంటే ముందే చిరుతిళ్లు అయిపోతాయి."
+    }
+  }
+],
+      schemes: [
+  {
+    "id": "sch-1",
+    "urgent": true,
+    "date": "Mon & Wed",
+    "en": {
+      "title": "Gruha Jyothi Help Desk",
+      "body": "Doubts about free power units? Ask here. The fan is waiting, and so is your TV serial."
+    },
+    "kn": {
+      "title": "ಗೃಹ ಜ್ಯೋತಿ ಸಹಾಯ ಕೇಂದ್ರ",
+      "body": "ಉಚಿತ ವಿದ್ಯುತ್ ಬಗ್ಗೆ ಸಂಶಯವೇ? ಇಲ್ಲಿ ಕೇಳಿ. ಫ್ಯಾನ್ ಕಾಯುತ್ತಿದೆ, ಟಿವಿ ಧಾರಾವಾಹಿಯೂ ಕೂಡ."
+    },
+    "hi": {
+      "title": "गृह ज्योति सहायता केंद्र",
+      "body": "मुफ़्त बिजली पर कोई सवाल? यहाँ पूछें। पंखा इंतज़ार कर रहा है, और आपका टीवी सीरियल भी।"
+    },
+    "te": {
+      "title": "గృహ జ్యోతి సహాయ కేంద్రం",
+      "body": "ఉచిత విద్యుత్‌పై సందేహమా? ఇక్కడ అడగండి. ఫ్యాన్ ఎదురుచూస్తోంది, మీ టీవీ సీరియల్ కూడా."
+    }
+  },
+  {
+    "id": "sch-2",
+    "urgent": false,
+    "date": "All week",
+    "en": {
+      "title": "MGNREGA Work Demand",
+      "body": "Need work? Apply at the GP office. Farm ponds do not dig themselves."
+    },
+    "kn": {
+      "title": "ನರೇಗಾ ಕೆಲಸದ ಅರ್ಜಿ",
+      "body": "ಕೆಲಸ ಬೇಕೇ? ಪಂಚಾಯಿತಿಯಲ್ಲಿ ಅರ್ಜಿ ಹಾಕಿ. ಕೃಷಿ ಹೊಂಡ ತಾನಾಗಿ ತೋಡಿಕೊಳ್ಳಲ್ಲ."
+    },
+    "hi": {
+      "title": "मनरेगा काम की माँग",
+      "body": "काम चाहिए? पंचायत में आवेदन करें। खेत के तालाब खुद नहीं खुदते।"
+    },
+    "te": {
+      "title": "ఉపాధి హామీ పని",
+      "body": "పని కావాలా? పంచాయతీలో దరఖాస్తు చేయండి. పంట కుంటలు వాటంతట అవే తవ్వుకోవు."
+    }
+  },
+  {
+    "id": "sch-3",
+    "urgent": false,
+    "date": "Open now",
+    "en": {
+      "title": "PM-KISAN e-KYC Reminder",
+      "body": "Check your e-KYC status. Your crop cannot do it for you."
+    },
+    "kn": {
+      "title": "ಪಿಎಂ-ಕಿಸಾನ್ ಇ-ಕೆವೈಸಿ",
+      "body": "ನಿಮ್ಮ ಇ-ಕೆವೈಸಿ ಪರಿಶೀಲಿಸಿ. ನಿಮ್ಮ ಬೆಳೆ ಅದನ್ನು ಮಾಡಲ್ಲ."
+    },
+    "hi": {
+      "title": "पीएम-किसान ई-केवाईसी",
+      "body": "अपना ई-केवाईसी जाँचें। यह काम आपकी फ़सल नहीं करेगी।"
+    },
+    "te": {
+      "title": "పీఎం-కిసాన్ ఈ-కేవైసీ",
+      "body": "మీ ఈ-కేవైసీ చూసుకోండి. ఆ పని మీ పంట చేయదు."
+    }
+  }
+],
+      helplines: [
+        { icon: '🚔', en: 'Police Emergency', kn: 'ಪೊಲೀಸ್ ತುರ್ತು', hi: 'पुलिस आपातकालीन', te: 'పోలీస్ అత్యవసర', num: '112' },
+        { icon: '🚑', en: 'Ambulance', kn: 'ಆಂಬ್ಯುಲೆನ್ಸ್', hi: 'एम्बुलेंस सेवा', te: 'అంబులెన్స్', num: '108' },
+        { icon: '🚒', en: 'Fire Station', kn: 'ಅಗ್ನಿಶಾಮಕ', hi: 'दमकल केंद्र', te: 'అగ్నిమాపక', num: '101' },
+        { icon: '⚡', en: 'BESCOM Tumkur', kn: 'ಬೆಸ್ಕಾಂ ತುಮಕೂರು', hi: 'बेसकॉम तुमकुरु', te: 'బెస్కామ్ తుమకూరు', num: '1912' },
+        { icon: '👩', en: 'Women Helpline', kn: 'ಮಹಿಳಾ ಸಹಾಯವಾಣಿ', hi: 'महिला हेल्पलाइन', te: 'మహిళా హెల్ప్‌లైన్', num: '181' },
+        { icon: '🧒', en: 'Childline', kn: 'ಮಕ್ಕಳ ಸಹಾಯವಾಣಿ', hi: 'चाइल्डलाइन', te: 'చైల్డ్‌లైన్', num: '1098' },
+        { icon: '🏛️', en: 'Belagumba PDO', kn: 'ಬೆಳಗುಂಬ ಪಿಡಿಒ', hi: 'बेलगुंबा पीडीओ', te: 'బెలగుంబ పీడీఓ', num: '0816-2254110' },
+        { icon: '🏥', en: 'PHC Belagumba', kn: 'ಪ್ರಾ.ಆ.ಕೇಂದ್ರ ಬೆಳಗುಂಬ', hi: 'पीएचसी बेलगुंबा', te: 'పీహెచ్‌సీ బెలగుంబ', num: '104' },
+        { icon: '🌾', en: 'Kisan Call Center', kn: 'ಕಿಸಾನ್ ಕಾಲ್ ಸೆಂಟರ್', hi: 'किसान कॉल सेंटर', te: 'కిసాన్ కాల్ సెంటర్', num: '1800-180-1551' }
+      ]
+    };
+
+    let boardData = loadBoardData();
+
+    function loadBoardData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Storage read fallback', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    let cloudDb = null, cloudAuth = null, cloudReady = false, cloudLoaded = false;
+
+    // Online mode: don't change anything until the shared board has arrived, or old data could overwrite it.
+    function canSave() {
+      if (!cloudReady || cloudLoaded) return true;
+      showToast('Still connecting to the online board. Try again in a moment.');
+      return false;
+    }
+
+    function saveBoardData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(boardData));
+      } catch (e) {
+        console.warn('Storage save fallback', e);
+      }
+      if (cloudReady) {
+        // Shared copy: every device listening to the board updates by itself.
+        cloudDb.ref('board').set(boardData).catch(err => {
+          const denied = err && (err.code === 'PERMISSION_DENIED' || /permission/i.test(err.message || ''));
+          showToast(denied ? 'This login is not allowed to change notices.' : 'Could not save the change. Check the internet.');
+        });
+      }
+    }
+
+    /* Live Clock & Date */
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      });
+      const dateStr = now.toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+      document.getElementById('liveTime').textContent = timeStr;
+      document.getElementById('liveDate').textContent = dateStr;
+    }
+
+    /* Live Weather for Belagumba, Tumkur (13.3392° N, 77.1140° E) */
+    async function fetchBelagumbaWeather() {
+      const temp = document.getElementById('weatherTemp');
+      const icon = document.getElementById('weatherIcon');
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=13.3392&longitude=77.1140&current=temperature_2m,weather_code,is_day&timezone=Asia%2FKolkata', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const c = (await res.json()).current;
+        const code = c.weather_code;
+        let pic = c.is_day ? '☀️' : '🌙', desc = 'Clear';
+        if (code >= 1 && code <= 3) { pic = c.is_day ? '⛅' : '☁️'; desc = 'Partly Cloudy'; }
+        else if (code === 45 || code === 48) { pic = '🌫️'; desc = 'Misty'; }
+        else if (code >= 51 && code <= 67) { pic = '🌧️'; desc = 'Rain'; }
+        else if (code >= 80) { pic = '⛈️'; desc = 'Showers'; }
+        temp.textContent = `${Math.round(c.temperature_2m)}°C • ${desc}`;
+        icon.textContent = pic;
+        clearTimeout(weatherTimer);
+        weatherTimer = setTimeout(fetchBelagumbaWeather, 10 * 60 * 1000); // refresh every 10 min
+      } catch (err) {
+        console.warn('Weather unavailable', err);
+        if (!/\d/.test(temp.textContent)) { temp.textContent = '--°C'; icon.textContent = '⛅'; }
+        clearTimeout(weatherTimer);
+        weatherTimer = setTimeout(fetchBelagumbaWeather, 60 * 1000); // try again in 1 min
+      }
+    }
+    var weatherTimer;
+
+    /* Render All Sections for Selected Language */
+    function renderBoard() {
+      const ui = UI_STRINGS[currentLang];
+      document.getElementById('uiPanchayatName').textContent = ui.panchayatName;
+      document.getElementById('uiBoardTag').textContent = ui.boardTag;
+      document.getElementById('uiLangLabel').textContent = ui.langLabel;
+      document.getElementById('uiWeatherLoc').textContent = ui.weatherLoc;
+      document.getElementById('uiTickerLabel').textContent = ui.tickerLabel;
+      document.getElementById('uiColAnn').textContent = ui.colAnn;
+      document.getElementById('uiColMeet').textContent = ui.colMeet;
+      document.getElementById('uiColSch').textContent = ui.colSch;
+      document.getElementById('uiColHelp').textContent = ui.colHelp;
+      document.getElementById('uiBtnPost').textContent = ui.btnPost;
+      document.getElementById('uiBtnReset').textContent = ui.btnReset;
+      document.getElementById('uiFooterNote').textContent = ui.footerNote;
+      document.getElementById('uiFontLabel').textContent = ui.fontLabel;
+
+      document.querySelectorAll('.spk-text').forEach(el => {
+        el.textContent = ui.listen;
+      });
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+
+      // Render Ticker
+      const tickerItems = (boardData.ticker && (boardData.ticker[currentLang] || boardData.ticker.en)) || [];
+      document.getElementById('tickerContent').textContent = tickerItems.join('   ★   ');
+
+      // Render Columns
+      renderColumn('announcements', 'list-announcements', 'badge-info');
+      renderColumn('meetings', 'list-meetings', 'badge-meet');
+      renderColumn('schemes', 'list-schemes', 'badge-scheme');
+
+      // Render 3x3 Helplines
+      const helpGrid = document.getElementById('helplineGrid');
+      helpGrid.innerHTML = '';
+      boardData.helplines.forEach(item => {
+        const cell = document.createElement('div');
+        cell.className = 'help-cell';
+        cell.innerHTML = `
+          <div class="help-icon">${item.icon}</div>
+          <div class="help-service">${item[currentLang] || item.en}</div>
+          <div class="help-number">${item.num}</div>
+        `;
+        helpGrid.appendChild(cell);
+      });
+    }
+
+    function renderColumn(category, containerId, defaultBadgeClass) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      const items = boardData[category] || [];
+
+      items.forEach((item, idx) => {
+        const content = item[currentLang] || item.en;
+        const badgeClass = item.urgent ? 'badge-urgent' : defaultBadgeClass;
+        const badgeText = item.urgent
+          ? (currentLang === 'kn' ? 'ತುರ್ತು' : currentLang === 'hi' ? 'जरूरी' : currentLang === 'te' ? 'అత్యవసరం' : 'URGENT')
+          : (category === 'meetings' ? 'MEETING' : category === 'schemes' ? 'SCHEME' : 'NOTICE');
+
+        const isCustom = String(item.id).startsWith('custom-');
+        const safe = s => (isCustom ? escapeHtml(s) : s);
+        const card = document.createElement('article');
+        card.className = 'notice-card';
+        card.innerHTML = `
+          <div class="card-meta">
+            <span class="card-badge ${badgeClass}">${badgeText}</span>
+            <span class="card-date">${item.date}</span>
+          </div>
+          <h4 class="card-title">${safe(content.title)}</h4>
+          <p class="card-body">${safe(content.body)}</p>
+          <div class="card-footer-row">
+            ${isAdmin() ? `<button class="mini-del-btn" onclick="deleteNotice('${category}', '${item.id || ''}', ${idx})">🗑 Delete</button>` : ''}
+            <button class="mini-speak-btn" onclick="speakSingleCard('${category}', ${idx})">🔊 ${UI_STRINGS[currentLang].listen}</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function setLanguage(lang) {
+      stopSpeech();
+      currentLang = lang;
+      renderBoard();
+    }
+
+    function changeFontSize(delta) {
+      fontScale = Math.min(1.28, Math.max(0.84, +(fontScale + delta).toFixed(2)));
+      document.documentElement.style.setProperty('--font-scale', fontScale);
+    }
+
+    /* Upgraded Multi-Language Speech Engine (Native Web Speech API + Reliable Google Translate TTS Fallback for Kannada & Hindi) */
+    let availableVoices = [];
+    let activeAudioPlayer = null;
+
+    function loadVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function splitIntoChunks(text, maxLen = 170) {
+      const sentences = text.split(/(?<=[.!?।])\s+/);
+      const chunks = [];
+      let current = '';
+      for (const sentence of sentences) {
+        if ((current + ' ' + sentence).trim().length <= maxLen) {
+          current = (current + ' ' + sentence).trim();
+        } else {
+          if (current) chunks.push(current);
+          if (sentence.length <= maxLen) {
+            current = sentence;
+          } else {
+            const words = sentence.split(' ');
+            let part = '';
+            for (const w of words) {
+              if ((part + ' ' + w).trim().length <= maxLen) {
+                part = (part + ' ' + w).trim();
+              } else {
+                if (part) chunks.push(part);
+                part = w;
+              }
+            }
+            current = part;
+          }
+        }
+      }
+      if (current) chunks.push(current);
+      return chunks;
+    }
+
+    function playCloudTTSSequence(text, langCode, buttonId, fallbackEnglishText) {
+      const chunks = splitIntoChunks(text, 165);
+      let index = 0;
+      const banner = document.getElementById('speechBanner');
+      const statusText = document.getElementById('speechStatusText');
+      const btn = buttonId ? document.getElementById(buttonId) : null;
+
+      banner.classList.add('active');
+      statusText.textContent = `🔊 Reading aloud (${langCode})...`;
+      if (btn) btn.classList.add('speaking');
+
+      function playNextChunk() {
+        if (index >= chunks.length) {
+          stopSpeech();
+          return;
+        }
+        const chunk = encodeURIComponent(chunks[index]);
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${langCode}&q=${chunk}`;
+        activeAudioPlayer = new Audio(url);
+        activeAudioPlayer.onended = () => {
+          index++;
+          playNextChunk();
+        };
+        activeAudioPlayer.onerror = () => {
+          stopSpeech();
+          if (fallbackEnglishText) {
+            speakNativeBrowser(fallbackEnglishText, 'en-IN', 'en', buttonId, null);
+          }
+        };
+        activeAudioPlayer.play().catch(() => {
+          stopSpeech();
+          if (fallbackEnglishText) {
+            speakNativeBrowser(fallbackEnglishText, 'en-IN', 'en', buttonId, null);
+          }
+        });
+      }
+
+      playNextChunk();
+    }
+
+    // Some app previews and TV browsers have no built-in speech
+    function canSpeak() {
+      return 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+    }
+
+    function speakNativeBrowser(textToSpeak, targetLangCode, langPrefix, buttonId, fallbackEnglishText) {
+      if (!canSpeak()) { showToast('Audio is not available here. Open the site in Chrome.'); return; }
+      const matchedVoice = availableVoices.find(v => v.lang.toLowerCase().includes(targetLangCode.toLowerCase()))
+        || availableVoices.find(v => v.lang.toLowerCase().startsWith(langPrefix));
+
+      // If browser lacks native Kannada/Hindi/Telugu voice, use Cloud TTS stream in that exact regional language!
+      if (!matchedVoice && langPrefix !== 'en') {
+        playCloudTTSSequence(textToSpeak, langPrefix, buttonId, fallbackEnglishText);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = targetLangCode;
+      if (matchedVoice) utterance.voice = matchedVoice;
+      utterance.rate = 0.95;
+
+      const banner = document.getElementById('speechBanner');
+      const statusText = document.getElementById('speechStatusText');
+      const btn = buttonId ? document.getElementById(buttonId) : null;
+
+      utterance.onstart = () => {
+        banner.classList.add('active');
+        statusText.textContent = `🔊 Reading aloud (${targetLangCode})...`;
+        if (btn) btn.classList.add('speaking');
+      };
+
+      utterance.onend = () => {
+        banner.classList.remove('active');
+        if (btn) btn.classList.remove('speaking');
+      };
+
+      utterance.onerror = () => {
+        if (langPrefix !== 'en') {
+          playCloudTTSSequence(textToSpeak, langPrefix, buttonId, fallbackEnglishText);
+        } else {
+          banner.classList.remove('active');
+          if (btn) btn.classList.remove('speaking');
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakText(textToSpeak, buttonId, fallbackEnglishText) {
+      stopSpeech();
+      loadVoices();
+
+      const langMap = {
+        en: { code: 'en-IN', prefix: 'en' },
+        kn: { code: 'kn-IN', prefix: 'kn' },
+        hi: { code: 'hi-IN', prefix: 'hi' },
+        te: { code: 'te-IN', prefix: 'te' }
+      };
+      const cfg = langMap[currentLang] || langMap.en;
+
+      if (canSpeak()) {
+        speakNativeBrowser(textToSpeak, cfg.code, cfg.prefix, buttonId, fallbackEnglishText);
+      } else {
+        playCloudTTSSequence(textToSpeak, cfg.prefix, buttonId, fallbackEnglishText); // online voice
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeAudioPlayer) {
+        activeAudioPlayer.pause();
+        activeAudioPlayer.src = '';
+        activeAudioPlayer = null;
+      }
+      document.getElementById('speechBanner').classList.remove('active');
+      document.querySelectorAll('.speaker-btn').forEach(b => b.classList.remove('speaking'));
+    }
+
+    function speakColumn(category) {
+      const items = boardData[category] || [];
+      const localizedSpeech = items.map((item, i) => {
+        const c = item[currentLang] || item.en;
+        return `${i + 1}. ${c.title}. ${c.body}`;
+      }).join(' ');
+
+      const englishFallback = items.map((item, i) => {
+        return `${i + 1}. ${item.en.title}. ${item.en.body}`;
+      }).join(' ');
+
+      speakText(localizedSpeech, `spk-${category}`, englishFallback);
+    }
+
+    function speakSingleCard(category, index) {
+      const item = boardData[category][index];
+      if (!item) return;
+      const c = item[currentLang] || item.en;
+      speakText(`${c.title}. ${c.body}`, null, `${item.en.title}. ${item.en.body}`);
+    }
+
+    function speakHelplines() {
+      const localized = boardData.helplines.map(h => `${h[currentLang] || h.en}: ${h.num}`).join('. ');
+      const english = boardData.helplines.map(h => `${h.en}: ${h.num}`).join('. ');
+      speakText(localized, 'spk-helpline', english);
+    }
+
+    /* ===== Shared online board (Firebase) + admin login =====
+       1) Paste your Firebase settings into FIREBASE_CONFIG below.
+       2) Admin login = a Firebase user "<userid>@noticeboard.app" with the password you chose.
+       Until FIREBASE_CONFIG is filled in, the board works on this device only (practice mode)
+       and uses the local login "userid" / "password". */
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyAhHofgi-VicHawGR9zon6tKk9AeWQ1kFw',
+      authDomain: 'notice-board-fb1b7.firebaseapp.com',
+      databaseURL: 'https://notice-board-fb1b7-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'notice-board-fb1b7',
+      appId: '1:610959885213:web:d45ab0c6e179408baf2574'
+    };
+    const ADMIN_EMAIL_DOMAIN = '@noticeboard.app';
+    const useCloud = typeof firebase !== 'undefined' && !String(FIREBASE_CONFIG.apiKey).startsWith('PASTE');
+
+    // Practice mode only (no Firebase): login hash of "userid:password"
+    const ADMIN_HASH = '5e90d9fc9c659e19cfe3c8b6c44ad88e4e3e56fb96ebf9c6a6e86f22325c4a24';
+    const ADMIN_SESSION_KEY = 'gp_admin_session';
+    const ADMIN_IDLE_MS = 5 * 60 * 1000; // auto-logout after 5 minutes without activity
+    let adminIdleTimer = null;
+    let failedLogins = 0;
+    let lockedUntil = 0;
+    let toastTimer = null;
+    let confirmCb = null;
+
+function sha256(str) {
+  const msg = new TextEncoder().encode(str);
+  const K = new Uint32Array(64), H = new Uint32Array(8);
+  for (let n = 2, c = 0; c < 64; n++) {
+    let prime = true;
+    for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+    if (!prime) continue;
+    if (c < 8) H[c] = Math.floor((Math.sqrt(n) % 1) * 4294967296);
+    K[c++] = Math.floor((Math.cbrt(n) % 1) * 4294967296);
+  }
+  const len = msg.length, padLen = ((len + 9 + 63) >> 6) << 6;
+  const buf = new Uint8Array(padLen);
+  buf.set(msg);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, Math.floor((len * 8) / 4294967296));
+  dv.setUint32(padLen - 4, (len * 8) >>> 0);
+  const w = new Uint32Array(64);
+  const rr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < padLen; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  return Array.from(H, x => x.toString(16).padStart(8, '0')).join('');
+}
+
+    function adminHash(id, pw) { return sha256(String(id).trim().toLowerCase() + ':' + pw); }
+    function isAdmin() { return document.body.classList.contains('is-admin'); }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 5000);
+    }
+
+    /* ----- In-page confirm window ----- */
+    function askConfirm(msg, yesLabel, cb) {
+      confirmCb = cb;
+      document.getElementById('confirmMsg').textContent = msg;
+      document.getElementById('confirmYes').textContent = yesLabel;
+      document.getElementById('confirmModal').classList.add('open');
+      document.getElementById('confirmCancel').focus();
+    }
+    function closeConfirm() {
+      confirmCb = null;
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+    function confirmOpen() { return document.getElementById('confirmModal').classList.contains('open'); }
+    function confirmNo() { closeConfirm(); }
+    function confirmYes() {
+      const cb = confirmCb;
+      closeConfirm();
+      if (cb) cb();
+    }
+
+    /* ----- Shared board: read live from Firebase ----- */
+    function toArray(x) {
+      if (!x) return [];
+      return (Array.isArray(x) ? x : Object.values(x)).filter(Boolean);
+    }
+
+    function normalizeBoard(v) {
+      const out = {
+        announcements: toArray(v.announcements),
+        meetings: toArray(v.meetings),
+        schemes: toArray(v.schemes),
+        helplines: toArray(v.helplines),
+        ticker: {}
+      };
+      if (!out.helplines.length) out.helplines = JSON.parse(JSON.stringify(DEFAULT_DATA.helplines));
+      ['en', 'kn', 'hi', 'te'].forEach(l => { out.ticker[l] = toArray(v.ticker && v.ticker[l]); });
+      return out;
+    }
+
+    function initCloud() {
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        cloudDb = firebase.database();
+        cloudAuth = firebase.auth();
+      } catch (e) {
+        console.warn('Firebase could not start; using this device only.', e);
+        return;
+      }
+      cloudReady = true;
+      try { cloudAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION); } catch (e) {}
+      cloudAuth.onAuthStateChanged(user => setAdminMode(!!user));
+      cloudDb.ref('board').on('value', snap => {
+        cloudLoaded = true;
+        const v = snap.val();
+        boardData = v ? normalizeBoard(v) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(boardData)); } catch (e) {}
+        renderBoard();
+      }, err => {
+        console.warn('Online board unavailable', err);
+        showToast('Cannot reach the online board. Showing the last saved copy.');
+      });
+    }
+
+    /* ----- Admin mode ----- */
+    function startAdminIdleTimer() {
+      clearTimeout(adminIdleTimer);
+      adminIdleTimer = setTimeout(adminLogout, ADMIN_IDLE_MS);
+    }
+
+    function setAdminMode(on) {
+      document.body.classList.toggle('is-admin', on);
+      if (!cloudReady) {
+        try {
+          if (on) sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+          else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        } catch (e) {}
+      }
+      clearTimeout(adminIdleTimer);
+      if (on) startAdminIdleTimer();
+      renderBoard();
+    }
+
+    ['click', 'keydown', 'touchstart', 'mousemove'].forEach(ev =>
+      document.addEventListener(ev, () => { if (isAdmin()) startAdminIdleTimer(); }, { passive: true })
+    );
+
+    function openLogin() {
+      document.getElementById('adminUser').value = '';
+      document.getElementById('adminPass').value = '';
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('loginModal').classList.add('open');
+      setTimeout(() => {
+        const a = document.activeElement;
+        if (!a || a === document.body || a.tagName === 'BUTTON') document.getElementById('adminUser').focus();
+      }, 50);
+    }
+
+    function closeLogin() {
+      document.getElementById('loginModal').classList.remove('open');
+      document.getElementById('adminPass').value = '';
+    }
+
+    function loginFailed(msg) {
+      failedLogins++;
+      document.getElementById('adminPass').value = '';
+      const err = document.getElementById('loginError');
+      if (failedLogins >= 5) {
+        failedLogins = 0;
+        lockedUntil = Date.now() + 30000;
+        err.textContent = 'Too many wrong attempts. Please wait 30 seconds.';
+      } else {
+        err.textContent = msg;
+      }
+    }
+
+    function adminLogin(e) {
+      e.preventDefault();
+      const err = document.getElementById('loginError');
+      const wait = lockedUntil - Date.now();
+      if (wait > 0) {
+        err.textContent = 'Too many wrong attempts. Try again in ' + Math.ceil(wait / 1000) + ' seconds.';
+        return;
+      }
+      const id = document.getElementById('adminUser').value;
+      const pw = document.getElementById('adminPass').value;
+
+      if (cloudReady) {
+        err.textContent = 'Signing in...';
+        const email = String(id).trim().toLowerCase() + ADMIN_EMAIL_DOMAIN;
+        cloudAuth.signInWithEmailAndPassword(email, pw).then(() => {
+          failedLogins = 0;
+          closeLogin();
+        }).catch(er => {
+          const code = (er && er.code) || '';
+          if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found',
+               'auth/invalid-email', 'auth/missing-password'].includes(code)) {
+            loginFailed('Wrong user ID or password.');
+          } else if (code === 'auth/too-many-requests') {
+            err.textContent = 'Too many attempts. Please try again later.';
+          } else if (code === 'auth/network-request-failed') {
+            err.textContent = 'No internet connection.';
+          } else if (code === 'auth/operation-not-allowed') {
+            err.textContent = 'Email/password sign-in is not switched on in Firebase.';
+          } else {
+            err.textContent = 'Login failed (' + (code || 'unknown error') + ').';
+          }
+        });
+        return;
+      }
+
+      if (adminHash(id, pw) === ADMIN_HASH) {
+        failedLogins = 0;
+        closeLogin();
+        setAdminMode(true);
+      } else {
+        loginFailed('Wrong user ID or password.');
+      }
+    }
+
+    function adminLogout() {
+      closeModal();
+      closeLogin();
+      closeConfirm();
+      if (cloudReady) { try { cloudAuth.signOut(); } catch (e) {} }
+      setAdminMode(false);
+    }
+
+    function deleteNotice(category, id, idx) {
+      if (!isAdmin() || !canSave()) return;
+      const find = () => {
+        const arr = boardData[category] || [];
+        const i = id ? arr.findIndex(x => x.id === id) : idx;
+        return i >= 0 && arr[i] ? i : -1;
+      };
+      const i0 = find();
+      if (i0 < 0) { showToast('That notice is already removed.'); return; }
+      const item = boardData[category][i0];
+      const title = (item.en && item.en.title) || 'this notice';
+      askConfirm('Delete "' + title + '" from the board' + (cloudReady ? ' on every device' : '') + '?', 'Delete', () => {
+        const i = find(); // look again: the board may have changed while the window was open
+        if (i < 0) { showToast('That notice is already removed.'); return; }
+        const gone = boardData[category][i];
+        stopSpeech();
+        if (String(gone.id).startsWith('custom-') && gone.en) {
+          const msg = `🆕 ${gone.en.title}: ${gone.en.body}`;
+          ['en', 'kn', 'hi', 'te'].forEach(l => {
+            const k = (boardData.ticker[l] || []).indexOf(msg);
+            if (k > -1) boardData.ticker[l].splice(k, 1);
+          });
+        }
+        boardData[category].splice(i, 1);
+        // Also remove the red-strip headline that belongs to a demo notice
+        const demoLine = { 'ann-1': 0, 'ann-2': 1 }[gone.id];
+        const noneLeft = ['announcements', 'meetings', 'schemes'].every(c => !boardData[c].length);
+        ['en', 'kn', 'hi', 'te'].forEach(l => {
+          if (noneLeft) boardData.ticker[l] = [];
+          else if (demoLine !== undefined) boardData.ticker[l] = (boardData.ticker[l] || []).filter(t => t !== DEFAULT_DATA.ticker[l][demoLine]);
+        });
+        saveBoardData();
+        renderBoard();
+      });
+    }
+
+    /* Modal & Live Notice Posting */
+    function openModal() {
+      if (!isAdmin()) return;
+      document.getElementById('postModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('postModal').classList.remove('open');
+    }
+
+    function addNewNotice(e) {
+      e.preventDefault();
+      if (!isAdmin() || !canSave()) return;
+      const category = document.getElementById('noticeCategory').value;
+      const title = document.getElementById('noticeTitle').value.trim();
+      const body = document.getElementById('noticeBody').value.trim();
+      const addToTicker = document.getElementById('noticeTicker').checked;
+
+      if (!title || !body) return;
+
+      const newEntry = {
+        id: 'custom-' + Date.now(),
+        urgent: true,
+        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+        en: { title, body },
+        kn: { title, body },
+        hi: { title, body },
+        te: { title, body }
+      };
+
+      boardData[category].unshift(newEntry);
+
+      if (addToTicker) {
+        const tickerMsg = `🆕 ${title}: ${body}`;
+        boardData.ticker.en.unshift(tickerMsg);
+        boardData.ticker.kn.unshift(tickerMsg);
+        boardData.ticker.hi.unshift(tickerMsg);
+        boardData.ticker.te.unshift(tickerMsg);
+      }
+
+      saveBoardData();
+      renderBoard();
+      e.target.reset();
+      closeModal();
+    }
+
+    function resetBoard() {
+      if (!isAdmin() || !canSave()) return;
+      askConfirm('Reset all notices to the original demo data' + (cloudReady ? ' on every device' : '') + '?', 'Reset', () => {
+        stopSpeech();
+        boardData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveBoardData();
+        renderBoard();
+      });
+    }
+
+
+    /* ===== Remote control (ESP32 Bluetooth keyboard) =====
+       Right        : next section (wraps around; stops any audio)
+       Enter        : Listen to the highlighted section - press again to stop
+       Esc          : stop audio (or close the Post form)
+       L            : cycle language (English > Kannada > Hindi > Telugu)
+       + / -        : font size
+       Up / Down    : scroll the highlighted section (hold to keep scrolling) */
+    (function () {
+      const LANGS = ['en', 'kn', 'hi', 'te'];
+      let focusIdx = 0;
+      let noteIdx = -1; // -1 = whole section, 0 and up = one notice
+      function notes() { return Array.from(columns()[focusIdx].querySelectorAll('.notice-card, .help-cell')); }
+      function markNote() {
+        document.querySelectorAll('.remote-note').forEach(n => n.classList.remove('remote-note'));
+        const list = notes();
+        noteIdx = Math.min(noteIdx, list.length - 1);
+        if (noteIdx >= 0) {
+          list[noteIdx].classList.add('remote-note');
+          list[noteIdx].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+      let idleTimer = null;
+
+      function columns() { return Array.from(document.querySelectorAll('.board-column')); }
+
+      function showFocus() {
+        columns().forEach((c, i) => c.classList.toggle('remote-focus', i === focusIdx));
+        markNote();
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          columns().forEach(c => c.classList.remove('remote-focus'));
+          document.querySelectorAll('.remote-note').forEach(n => n.classList.remove('remote-note'));
+          noteIdx = -1;
+        }, 30000);
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const tag = (e.target && e.target.tagName) || '';
+        const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        if (e.key === 'Escape') {
+          stopSpeech();
+          const modal = document.getElementById('postModal');
+          if (modal && modal.classList.contains('open')) closeModal();
+          const lm = document.getElementById('loginModal');
+          if (lm && lm.classList.contains('open')) closeLogin();
+          if (confirmOpen()) confirmNo();
+          return;
+        }
+
+        if (typing) return; // let people type normally in the Post Notice form
+        if (document.querySelector('.modal-backdrop.open')) return; // a window is open: keys belong to it
+
+        const cols = columns();
+        switch (e.key) {
+          case 'ArrowRight':
+            e.preventDefault();
+            stopSpeech();
+            focusIdx = (focusIdx + 1) % cols.length;
+            noteIdx = -1;
+            showFocus();
+            break;
+          case 'ArrowLeft':
+            e.preventDefault();
+            stopSpeech();
+            focusIdx = (focusIdx - 1 + cols.length) % cols.length;
+            noteIdx = -1;
+            showFocus();
+            break;
+          case 'ArrowDown':
+          case 'ArrowUp': {
+            e.preventDefault();
+            stopSpeech();
+            const step = e.key === 'ArrowDown' ? 1 : -1;
+            noteIdx = Math.max(-1, Math.min(notes().length - 1, noteIdx + step));
+            if (noteIdx === -1) {
+              const box = cols[focusIdx].querySelector('.cards-container, .helpline-grid');
+              if (box) box.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            showFocus();
+            break;
+          }
+          case 'Enter': {
+            e.preventDefault(); // stops a focused button from also firing on its own
+            const banner = document.getElementById('speechBanner');
+            const speaking = (banner && banner.classList.contains('active')) ||
+                             ('speechSynthesis' in window && window.speechSynthesis.speaking) ||
+                             !!activeAudioPlayer;
+            if (speaking) {
+              stopSpeech();               // Enter again = stop
+            } else {
+              const note = notes()[noteIdx];
+              if (note && note.classList.contains('help-cell')) {
+                speakText(note.querySelector('.help-service').textContent + ': ' + note.querySelector('.help-number').textContent);
+              } else {
+                const btn = note ? note.querySelector('.mini-speak-btn') : cols[focusIdx].querySelector('.speaker-btn');
+                if (btn) btn.click();
+              }
+            }
+            showFocus();
+            break;
+          }
+          case 'l':
+          case 'L': {
+            const next = LANGS[(LANGS.indexOf(currentLang) + 1) % LANGS.length];
+            setLanguage(next);
+            showFocus();
+            break;
+          }
+          case '+':
+          case '=':
+            changeFontSize(0.08);
+            break;
+          case '-':
+          case '_':
+            changeFontSize(-0.08);
+            break;
+        }
+      });
+    })();
+
+    // Initialize Board
+    updateClock();
+    setInterval(updateClock, 1000);
+    fetchBelagumbaWeather();
+    if (useCloud) {
+      initCloud();
+    } else {
+      try { if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') setAdminMode(true); } catch (e) {}
+    }
+    renderBoard();
+  </script>
+</body>
+</html>
